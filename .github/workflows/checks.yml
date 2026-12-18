@@ -13,7 +13,7 @@ jobs:
           node-version: 22
       - run: python3 build.py && git diff --exit-code -- preview.html
       - run: python3 -m unittest -v
-      - run: node tests/smoke.cjs
+      - run: node --test tests/smoke.cjs tests/backup.cjs tests/mirror.cjs
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - run: |
           python3 server.py &
@@ -36,9 +36,20 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - run: gradle -p android assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moda-android-debug
+          path: android/build/outputs/apk/debug/*.apk
+      - name: Enable emulator acceleration
+        run: sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: bash android/check-device.sh
   ios:
     needs: shared
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -project ios/Moda.xcodeproj -target Moda -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+      - run: bash ios/smoke.sh

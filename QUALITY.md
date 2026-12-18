@@ -27,6 +27,20 @@ The importer tests use fixtures. The smoke tests exercise inline app code in a m
 **Decision: approve local preview testing. Hold production release on all three platforms.**
 
 - The web shell, iOS WKWebView and Android WebView share the generated wardrobe markup, styles and interactions. Native builds bundle the preview. Retailer metadata lookup requires the online local server. The native apps support manual link review.
-- The shared build succeeded. Four Python tests and four simulated JavaScript tests passed, including favourites persistence across relaunch. The tests do not establish native storage reliability or visual parity.
-- Browser checks could not run locally because Playwright is missing. Gradle and Xcode are also unavailable here. The CI workflow defines browser screenshot, offline reload, Android debug and iOS simulator build checks. No CI result has been verified.
+- The shared build succeeded. Four Python tests and seven simulated JavaScript tests passed, including favourites persistence across relaunch. The tests do not establish native storage reliability or visual parity.
+- Browser checks could not run locally because Playwright is missing. Gradle and Xcode are also unavailable here. The CI workflow defines browser screenshot, offline reload, Android emulator and iOS simulator smoke checks. No CI result has been verified.
 - Verify the preview-size switch is hidden in native landscape and tablet layouts. Confirm safe areas, photo selection, saved looks, favourites and calendar edits after closing and reopening both apps. Compare against the same web flow before signing off.
+
+### Follow-up release review
+
+The editing regression checks cover renaming and escaping text, removing an event-linked piece, undo, stable item IDs across relaunch and rollback after a simulated storage quota failure. Both platform shell scripts passed Bash syntax checks. CI results and real browser and device behaviour remain unverified.
+
+1. **Release blocker** — Verify full backup replacement and failed restore rollback across a restart. On iOS check that removed values cannot return from the native mirror. Reject malformed imports without modifying existing records.
+2. **Release blocker** — Exercise photo selection, permission denial and saved wardrobe persistence in each installed app. Android activity recreation alone does not establish persistence after process death.
+3. **Before visual approval** — Inspect screenshots at both CI widths and test landscape, tablet layout and increased text size on devices.
+
+### Backup follow-up and restart point
+
+Local backup validation, quota rollback and the JavaScript portion of the iOS mirror have regression tests in tests/backup.cjs and tests/mirror.cjs. The iOS mirror now writes a complete snapshot after synchronous changes and only seeds an empty store. Device validation remains open.
+
+Resume with the Platform checks workflow on the committed revision. Check browser screenshots and offline restore, Android debug APK and emulator logs, and iOS simulator save and relaunch logs. Assign failures to the corresponding platform agent, rerun checks and record the product owner's decision here. No device run, account service, cloud sync or live retailer result has been verified yet.

@@ -436,6 +436,16 @@ button{cursor:pointer}
 #drape .noPhoto .symbol{width:32%;height:32%}
 #drape .shopping [role=alert]{color:#962449}
 @container(max-width:640px){#drape .catalogTitle{flex-wrap:wrap}}
+#drape .itemPanel select{width:100%;margin-top:8px;padding:12px;border-radius:12px;background:white;border:1px solid var(--line);font-size:16px}
+#drape .itemPanel .row{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+#drape .itemPanel button,#drape .undoPiece button{min-height:44px;margin-top:0}
+#drape .itemPanel .danger,#drape .itemPanel [role=alert]{color:#952844}
+#drape .itemPanel .danger.action{background:#952844;color:white}
+#drape .undoPiece{background:var(--tile);padding:4px 18px;border-radius:16px;margin-bottom:20px}
+#drape .undoPiece button{font-weight:bold;color:var(--wine)}
+#drape .sessionActions{display:flex;align-items:center;color:var(--wine);gap:14px;font-size:13px}
+#drape .sessionActions button{min-height:44px}
+@container(min-width:761px) and (max-width:950px){#drape header{padding-inline:2%}#drape header nav{gap:12px;font-size:13px}}
 </style></head><body>
 <span id="preview" hidden></span><div id="switch" aria-label="Preview size"><button aria-pressed="true">Web</button><button aria-pressed="false">Mobile</button></div>
 <div id="drape"><div class="closet"></div></div>
@@ -505,11 +515,24 @@ function shopAnchor(url){
 const photoKey='drape-photos-v1',categories=['Dresses','Tops','Bottoms','Bags','Outerwear','Footwear','Watches','Sunglasses','Accessories','Other']
 let photos=[]
 try{
- const saved=JSON.parse(localStorage.getItem(photoKey)||'[]').map(p=>p.category==='Shoes'?{...p,category:'Footwear'}:p)
- if(Array.isArray(saved)&&saved.every(p=>categories.includes(p.category)&&typeof p.name==='string'&&((p.src===''&&shopURL(p.url))||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.src))))photos=saved
+ const saved=JSON.parse(localStorage.getItem(photoKey)||'[]').map(p=>p?.category==='Shoes'?{...p,category:'Footwear'}:p)
+ if(Array.isArray(saved)&&saved.every(p=>p===null||categories.includes(p.category)&&typeof p.name==='string'&&((p.src===''&&shopURL(p.url))||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.src))))photos=saved
 }catch{}
 const photoItem=p=>[escapeText(p.name),escapeText(p.store||p.category),p.category,p.src,p.url,[p.brand,p.colour,p.price].filter(Boolean).map(escapeText).join(' · ')]
-items.push(...photos.map(photoItem))
+const catalogKey='moda-catalog-v1'
+let catalog={}
+try{catalog=JSON.parse(localStorage.getItem(catalogKey))||{}}catch{}
+for(let i=0;i<samples;i++){
+ if(catalog[i]===null)delete items[i]
+ else if(Array.isArray(catalog[i])&&categories.includes(catalog[i][2]))items[i]=catalog[i].slice(0,3).map(s=>String(s).replaceAll('<','&lt;').replaceAll('"','&quot;'))
+}
+photos.forEach((p,i)=>{if(p)items[samples+i]=photoItem(p)})
+items.length=samples+photos.length
+const active=i=>Number.isInteger(i)&&!!items[i]
+const activeIds=()=>items.flatMap((_,i)=>[i])
+look=look.filter(active)
+fav=new Set([...fav].filter(active))
+events=events.map(e=>({...e,pieces:e.pieces.filter(active)}))
 const favouriteKey='moda-favourites-v1'
 try {
  const restored=JSON.parse(localStorage.getItem(favouriteKey))
@@ -627,7 +650,7 @@ const ranked=items.map(([name],i)=>({name,i,n:source.filter(e=>e.pieces.includes
 const used=ranked.filter(x=>x.n).length
 const gallery=ranked.map(({name,i,n})=>'<div class="pieceStat">'+art(i)+'<b>'+n+'×</b><div>'+name+'</div><div class="track"><i style="width:'+100*n/Math.max(1,ranked[0].n)+'%"></i></div></div>').join('')
 return heading+bar+'<div class="visualReport"><div class="chartPair"><div class="breakdown"><div class="donut" style="background:'+ring+'"><div>'+total+'<small>Events</small></div></div><div class="legend">'+legend+'</div></div><div class="activity"><h2>Daily events</h2><div class="histogram">'+bars+'</div></div></div>'+
-'<div class="row galleryHead"><h2>Wardrobe use <small>'+used+' / '+items.length+' pieces</small></h2><div class="cats">'+b('Planned','planStats',!reportWorn)+b('Worn','wearStats',reportWorn)+'</div></div><div class="gallery" style="--series:'+colors[reportWorn?0:1]+'">'+gallery+'</div></div>'
+'<div class="row galleryHead"><h2>Wardrobe use <small>'+used+' / '+activeIds().length+' pieces</small></h2><div class="cats">'+b('Planned','planStats',!reportWorn)+b('Worn','wearStats',reportWorn)+'</div></div><div class="gallery" style="--series:'+colors[reportWorn?0:1]+'">'+gallery+'</div></div>'
 }
 let grid='<div class="days">'+['M','T','W','T','F','S','S'].map(x=>'<small>'+x+'</small>').join('')
 grid+='<span></span>'.repeat((new Date(year,month,1).getDay()+6)%7)
@@ -644,13 +667,16 @@ const packKey='moda-packed-v3-'+today
 let packed=new Set()
 try{packed=new Set(JSON.parse(localStorage.getItem(packKey))||JSON.parse(localStorage.getItem('moda-packed-v2-'+today))?.map(shiftPhoto)||(JSON.parse(localStorage.getItem('drape-packed-'+today))||[]).map(migrate))}catch{}
 let selected=null
-let inspiration=[10,6,15,13,17]
+let inspiration=[10,6,15,13,17].filter(active)
+packed=new Set([...packed].filter(active))
 function home(b){
  const list=events.filter(e=>e.date===today).sort((a,b)=>a.time.localeCompare(b.time))
  const date=dateOf(today).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})
  const top='<div class="morning"><div><div class="stamp">'+date+'</div><h1>Today’s looks</h1></div><div class="weather">'+icon('sun')+' 27°C · Sunny<small>Sample forecast</small></div></div>'
  if(!list.length){
- const picks=fav.size?[...fav].slice(0,4):[8,11,2,16]
+ if(!activeIds().length)return top+'<h2>Start your wardrobe</h2>'+b('Add your first piece','Wardrobe',false,'action')
+ if(!inspiration.length)inspiration=nextLook([])
+ const picks=fav.size?[...fav].slice(0,4):activeIds().slice(0,4)
  return top+`<div class="daily freeDay">
  <div class="feature"><div class="stamp">From your wardrobe</div><h2>Look of the day</h2>
  <div class="displayLook">${inspiration.map(i=>'<div>'+art(i)+items[i][0]+'</div>').join('')}</div>
@@ -753,7 +779,7 @@ async function shopSubmit(form,f){
  if(!product){
  product=productInfo(f.get('link'))
  if(!product){error.textContent='Enter a valid HTTPS store link.';return}
- if(photos.some(x=>x.url===product.url)){product=null;error.textContent='This link is already in your wardrobe.';return}
+ if(photos.some(x=>x?.url===product.url)){product=null;error.textContent='This link is already in your wardrobe.';return}
  const draft=product
  if(window.location?.origin==='http://127.0.0.1:8765'){
  const submit=form.querySelector('[type=submit]')
@@ -840,6 +866,7 @@ function nextLook(previous=look){
  const bases=dresses.length+tops.length*bottoms.length
  const total=extras.reduce((n,g)=>n*g.length,bases)
  // A coprime step visits every combination before repeating, without building a list.
+ if(!bases)return activeIds().slice(0,1)
  if(wardrobeSize!==items.length){
   wardrobeSize=items.length
   const gcd=(a,b)=>b?gcd(b,a%b):a
@@ -858,6 +885,7 @@ function nextLook(previous=look){
  return result
 }
 function studio(b){
+if(!activeIds().length)return '<h1>Outfit Studio</h1><p>Add a piece before creating a look.</p>'+b('Open wardrobe','Wardrobe',false,'action')
 const choices=items.map((x,i)=>i).filter(i=>rack==='All'||items[i][2]===rack)
 const future=events.map((e,i)=>({e,i})).filter(({e})=>!e.worn&&e.date>=today).sort((a,b)=>(a.e.date+a.e.time).localeCompare(b.e.date+b.e.time))
 let panel=''
@@ -885,6 +913,78 @@ if(dragPiece===null||!e.target.closest('.mirror'))return
 e.preventDefault();combine(dragPiece);dragPiece=null;mode=notice='';render()
 }
 const style={radius:12}
+let itemMode='',undoItem=null,itemError=''
+function itemPanel(b){
+ const item=items[detail]
+ const heading=b('← '+page,'back')
+ const error='<p role="alert">'+itemError+'</p>'
+ if(itemMode==='remove'){
+ const count=events.filter(e=>e.pieces.includes(detail)).length
+ const looks=saved.filter(s=>s.ids.includes(detail)).length
+ return heading+`<section class="detail itemPanel"><h1>Remove this piece?</h1>${art(detail)}<h2>${item[0]}</h2>
+ <p>This removes it from your wardrobe, favourites, packing list, saved looks (${looks}) and events (${count}), including wear history. Empty looks disappear. Events stay on your calendar.</p>
+ <p>You can undo immediately after removal.</p>${error}<div class="row">${b('Cancel','cancelPiece')}${b('Remove piece','confirmPiece',false,'action danger')}</div></section>`
+ }
+ if(itemMode==='edit')return heading+`<form class="detail itemPanel" data-piece="1"><h1>Edit piece</h1>
+ <label>Name<input required maxlength="80" name="title" value="${item[0]}"></label>
+ <label>Category<select name="category">${categories.map(c=>'<option '+(item[2]===c?'selected':'')+'>'+c+'</option>').join('')}</select></label>
+ <label>Colour<input name="colour" maxlength="50" value="${detail<samples?item[1]:escapeText(photos[detail-samples].colour||'')}"></label>
+ ${error}<div class="row">${b('Cancel','cancelPiece')}<button class="action">Save changes</button></div></form>`
+ return heading+'<div class="detail itemPanel">'+art(detail)+'<h1>'+item[0]+'</h1><small>'+item[1]+' · '+item[2]+'</small>'+(item[5]?'<p>'+item[5]+'</p>':'')+shopAnchor(item[4])+b(fav.has(detail)?'♥ In favourites':'♡ Add to favourites','fav'+detail,fav.has(detail),'action')+'<div class="row">'+b('Edit piece','editPiece')+b('Remove','removePiece',false,'danger')+'</div></div>'
+}
+// Numeric IDs never move. A null photo slot erases its data but reserves the ID.
+function updatePiece(remove,fields){
+ const id=detail,slot=id-samples
+ const previous={item:items[id],photo:photos[slot],sample:catalog[id],events,saved,look,inspiration,fav,packed}
+ const keep=i=>i!==id
+ const nextPhotos=photos.slice(),nextCatalog={...catalog}
+ if(slot<0)nextCatalog[id]=remove?null:[escapeText(fields.name),escapeText(fields.colour)||'Unspecified',fields.category]
+ else nextPhotos[slot]=remove?null:{...photos[slot],...fields}
+ const nextEvents=remove?events.map(e=>{
+  const pieces=e.pieces.filter(keep)
+  return {...e,pieces,worn:e.worn&&pieces.length>0}
+ }):events
+ const nextSaved=remove?saved.map(s=>({...s,ids:s.ids.filter(keep)})).filter(s=>s.ids.length):saved
+ const nextFav=remove?new Set([...fav].filter(keep)):fav
+ const nextPacked=remove?new Set([...packed].filter(keep)):packed
+ const writes=[]
+ if(remove)writes.push(['moda-events-v3',nextEvents],['moda-looks-v2',nextSaved],[favouriteKey,[...nextFav]],[packKey,[...nextPacked]])
+ writes.push(slot<0?[catalogKey,nextCatalog]:[photoKey,nextPhotos])
+ function persist(entries){
+  const rollback=[]
+  try{
+   for(const [key,value] of entries){
+    const old=localStorage.getItem(key)
+    localStorage.setItem(key,JSON.stringify(value))
+    rollback.unshift([key,old])
+   }
+   return true
+  }catch{
+   for(const [key,value] of rollback){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}}
+   itemError='Could not save changes. Check browser storage and try again.'
+   return false
+  }
+ }
+ if(!persist(writes)){render();return}
+ photos=nextPhotos;catalog=nextCatalog;wardrobeSize=0;cat=rack='All'
+ itemMode=itemError='';undoPlan=null;previewPlan=false
+ if(remove){
+  events=nextEvents;saved=nextSaved;fav=nextFav;packed=nextPacked
+  selected=null;look=look.filter(keep);inspiration=inspiration.filter(keep)
+  delete items[id];detail=-1
+  undoItem=()=>{
+   const restore=slot<0?[catalogKey,{...catalog,[id]:previous.sample}]:[photoKey,photos.map((p,i)=>i===slot?previous.photo:p)]
+   if(!persist([restore,['moda-events-v3',previous.events],['moda-looks-v2',previous.saved],[favouriteKey,[...previous.fav]],[packKey,[...previous.packed]]]))return
+   items[id]=previous.item
+   if(slot<0)catalog[id]=previous.sample
+   else photos[slot]=previous.photo
+   ;({events,saved,look,inspiration,fav,packed}=previous)
+   undoItem=null;itemError='';detail=id
+  }
+ }else items[id]=slot<0?catalog[id]:photoItem(photos[slot])
+ render()
+ el.querySelector(remove?'[data-act="undoPiece"]':'[data-act="editPiece"]')?.focus?.()
+}
 function render(){
 el.style.setProperty('--curve',style.radius+'px')
 const btn=(s,a,on=false,c='')=>`<button type="button" class="cursor-interaction ${c}" data-act="${a}" aria-pressed="${on}">${s}</button>`
@@ -895,17 +995,18 @@ if(page!=='Outfits')ids.sort((a,b)=>Number(items[b][2]==='Dresses')-Number(items
 let body=`<div class="catalogTitle"><div><div class="kicker">${ids.length} pieces</div><h1>${page==='Wardrobe'?'My wardrobe':page}</h1></div>${page==='Outfits'?btn('Refresh','shuffle',false,'action'):'<div class="addOptions">'+btn('Add from link','shop',false,'demo')+btn(icon('plus')+'Add photo','add',false,'action')+'</div>'}</div>`
 body+=page==='Outfits'?'<p style="margin:24px 0">Today’s combination</p>':'<div class="cats">'+['All',...categories.filter(c=>items.some(i=>i[2]===c))].map(x=>btn(x,x,x===cat)).join('')+'</div>'
 body+='<div class="pieces'+(page==='Outfits'?' styledLook':'')+'">'+ids.map(i=>`<article>${btn(art(i)+items[i][0]+'<small>'+items[i][1]+'</small>','item'+i)}<button class="heart cursor-interaction" data-act="fav${i}" aria-label="Favourite ${items[i][0]}" aria-pressed="${fav.has(i)}">${icon('Favourites')}</button></article>`).join('')+'</div>'
-if(!ids.length)body+='<p>No favourites here yet.</p>'
+if(!ids.length)body+='<h2>'+(page==='Favourites'?'No favourites here yet':'No pieces here yet')+'</h2><p>Add a photo or paste a shopping link to get started.</p>'
 if(detail===-3)body=shopForm(btn)
 else if(detail===-2)body=btn('← '+page,'back')+importer(btn)
-else if(detail!==-1)body=btn('← '+page,'back')+'<div class="detail">'+(art(detail)+'<h1>'+items[detail][0]+'</h1><small>'+items[detail][1]+' · '+items[detail][2]+'</small>'+(items[detail][5]?'<p>'+items[detail][5]+'</p>':'')+shopAnchor(items[detail][4])+btn(fav.has(detail)?'♥ In favourites':'♡ Add to favourites','fav'+detail,fav.has(detail),'action'))+'</div>'
+else if(detail!==-1)body=itemPanel(btn)
+if(undoItem)body='<div class="row undoPiece"><span role="status">Piece removed. '+itemError+'</span>'+btn('Undo','undoPiece')+'</div>'+body
 if(page==='Calendar'||page==='Reports')body=planner(page==='Reports',edit,btn,reportWorn)
 if(page==='Home')body=home(btn)
 if(page==='Outfits')body=studio(btn)
 if(pick!==null){
 body=btn('← '+page,'cancel')+'<h2>'+escapeText(events[pick].name)+'</h2><div class="pieces">'+items.map(([name],i)=>'<article>'+btn(art(i)+(draft.includes(i)?'✓ ':'')+name,'toggle'+i,draft.includes(i))+'</article>').join('')+'</div><br>'+btn('Save outfit','saveLook',false,'action')
 }
-el.innerHTML='<header>'+mark+nav+btn('Log out'+icon('logout'),'logout',false,'exit')+'</header><main>'+body+'</main><footer>'+nav+'</footer>'
+el.innerHTML='<header>'+mark+nav+'<div class="sessionActions"><button type="button" data-backup>Backup</button>'+btn('Log out'+icon('logout'),'logout',false,'exit')+'</div></header><main>'+body+'</main><footer>'+nav+'</footer>'
 if(detail===-2&&source)paint()
 }
 el.onchange=e=>{
@@ -927,6 +1028,11 @@ el.onsubmit=e=>{
 e.preventDefault()
 if(gate){gate=null;page='Home';window.scrollTo?.(0,0);render();return}
 const f=new FormData(e.target)
+if(e.target?.dataset?.piece){
+ const name=f.get('title').trim()
+ if(!name){e.target.querySelector('[role=alert]').textContent='Enter a name.';return}
+ updatePiece(false,{name,category:f.get('category'),colour:f.get('colour').trim()});return
+}
 if(e.target?.dataset?.shopping)return shopSubmit(e.target,f)
 day=f.get('date')
 events[edit<0?events.length:edit]={date:day,name:f.get('title').trim(),time:f.get('time'),pieces:events[edit]?.pieces??[],worn:events[edit]?.worn??false}
@@ -935,6 +1041,15 @@ edit=null;previewPlan=false;undoPlan=null;refresh()
 el.onclick=e=>{
 const a=e.target.closest('button')?.dataset.act
 if(!a)return
+if(a==='undoPiece'&&undoItem){undoItem();render();el.querySelector('[data-act="editPiece"]')?.focus?.();return}
+undoItem=null;itemError=''
+if(a==='confirmPiece'&&itemMode==='remove'){updatePiece(true);return}
+itemMode=a==='removePiece'?'remove':a==='editPiece'?'edit':''
+if(itemMode||a==='cancelPiece'){
+ render()
+ el.querySelector(itemMode==='edit'?'[name="title"]':itemMode?'[data-act="cancelPiece"]':'[data-act="editPiece"]')?.focus?.()
+ return
+}
 if(a==='shop'){page='Wardrobe';detail=-3;product=null;render();return}
 if(a==='freshDay'){inspiration=nextLook(inspiration);render();return}
 if(a==='styleDay'){look=[...inspiration];mode=notice='';rack='All';page='Outfits';render();window.scrollTo?.(0,0);return}
@@ -1022,6 +1137,7 @@ else{pick=null;edit=null;page=a;cat='All';detail=-1}
 refresh()
 
 }
+el.addEventListener?.('moda-export',e=>Object.assign(e.detail,{version:1,photos,catalog,events,saved,favourites:[...fav],day:today,packed:[...packed]}))
 views.push(render);render()
 let narrow=el.clientWidth<621
 new ResizeObserver(()=>{if(!gate&&narrow!==(el.clientWidth<621)){narrow=!narrow;render()}}).observe(el)
@@ -1037,4 +1153,93 @@ modes.forEach((button,i)=>button.onclick=()=>{
  window.scrollTo(0,0)
 })
 </script>
-</body></html>
+<script>
+// Only accept typed wardrobe data. Never import arbitrary storage keys.
+function restoreWardrobe(data,storage) {
+  const requireValue = ok => {if(!ok) throw Error('Invalid or incompatible móda backup.')}
+  const text = x => typeof x==='string' && x.length<=8192
+  const category = x => ['Dresses','Tops','Bottoms','Outerwear','Bags','Footwear','Watches','Sunglasses','Accessories','Other'].includes(x)
+  const date = x => text(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&!isNaN(Date.parse(x))
+  requireValue(data?.version===1 && date(data.day))
+  const {catalog,photos,events,saved,favourites,packed} = data
+  requireValue(catalog && typeof catalog==='object' && !Array.isArray(catalog))
+  for(const [id,row] of Object.entries(catalog)){
+    requireValue(/^([0-9]|1[0-7])$/.test(id))
+    requireValue(row===null || Array.isArray(row)&&row.length===3&&category(row[2])&&row.every(x=>text(x)&&!/[<"]/.test(x)))
+  }
+  requireValue(Array.isArray(photos))
+  for(const p of photos){
+    if(p===null)continue
+    requireValue(text(p.name)&&category(p.category)&&typeof p.src==='string')
+    requireValue(Object.entries(p).every(([k,v])=>k==='src'||text(v)))
+    requireValue(!p.url || /^https:\/\//i.test(p.url))
+    requireValue(p.src===''?!!p.url:/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.src))
+  }
+  const ids = list => Array.isArray(list)&&list.every(i=>Number.isInteger(i)&&i>=0&&(i<18?catalog[i]!==null:!!photos[i-18]))
+  requireValue(ids(favourites)&&ids(packed))
+  requireValue(Array.isArray(events)&&events.every(e=>text(e?.name)&&date(e.date)&&text(e.time)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time)&&ids(e.pieces)&&typeof e.worn==='boolean'))
+  requireValue(Array.isArray(saved)&&saved.every(s=>text(s?.name)&&ids(s.ids)))
+  const next={'drape-photos-v1':photos,'moda-catalog-v1':catalog,'moda-events-v3':events,'moda-looks-v2':saved,'moda-favourites-v1':favourites,['moda-packed-v3-'+data.day]:packed}
+  for(const key of Object.keys(storage)){
+    if(/^moda-packed-v3-\d{4}-\d\d-\d\d$/.test(key)&&!(key in next))next[key]=[]
+  }
+  const old=[]
+  try{
+    for(const [key,value] of Object.entries(next)){
+      const previous=storage.getItem(key)
+      storage.setItem(key,JSON.stringify(value))
+      old.push([key,previous])
+    }
+  }catch(error){
+    for(const [key,value] of old.reverse()){
+      if(value===null)storage.removeItem(key)
+      else storage.setItem(key,value)
+    }
+    throw Error('Could not restore. Check available device storage.')
+  }
+}
+
+if(typeof document==='undefined')module.exports=restoreWardrobe
+else document.addEventListener('click',e=>{
+  const opener=e.target.closest('[data-backup]')
+  if(!opener)return
+  const data={}
+  opener.closest('.closet').dispatchEvent(new CustomEvent('moda-export',{detail:data}))
+  if(data.version!==1)return
+  const dialog=document.createElement('dialog')
+  dialog.setAttribute('aria-label','Wardrobe backup')
+  dialog.style.cssText='width:min(92%,440px);border:none;border-radius:20px;padding:24px;color:#341e4c;font:15px/1.5 system-ui'
+  dialog.innerHTML=`<form method="dialog"><button style="float:right">Close</button></form>
+    <h2>Wardrobe backup</h2>
+    <p>Includes photos, links, saved looks, favourites, events and today’s packing list. Keep this unencrypted copy private.</p>
+    <p><a download="moda-wardrobe.json">Download backup</a></p>
+    <label>Copy this backup or paste one from another device
+    <textarea spellcheck="false" style="display:block;width:100%;height:95px;word-break:break-all"></textarea></label>
+    <p><button id="selectData">Select all</button> <button id="restoreData">Restore backup</button></p>
+    <input aria-label="Load backup file" type="file" accept=".json,application/json" style="max-width:100%">
+    <p role="status"></p>`
+  const field=dialog.querySelector('textarea'),status=dialog.querySelector('[role=status]')
+  field.value=JSON.stringify(data)
+  const url=URL.createObjectURL(new Blob([field.value],{type:'application/json'}))
+  dialog.querySelector('a').href=url
+  dialog.querySelector('#selectData').onclick=()=>{field.focus();field.select()}
+  dialog.querySelector('input').onchange=async e=>{
+    const file=e.target.files[0]
+    if(!file)return
+    if(file.size>16000000){status.textContent='File too large.';return}
+    field.value=await file.text()
+    status.textContent='File loaded. Select Restore backup to continue.'
+  }
+  dialog.querySelector('#restoreData').onclick=()=>{
+    try{
+      const incoming=JSON.parse(field.value)
+      if(!confirm('Replace this device’s wardrobe, saved looks, favourites, events and packing lists? Save the current backup first.'))return
+      restoreWardrobe(incoming,localStorage)
+      location.reload()
+    }catch(err){status.textContent=err instanceof SyntaxError?'Choose a valid JSON backup.':err.message}
+  }
+  dialog.onclose=()=>{URL.revokeObjectURL(url);dialog.remove()}
+  document.body.append(dialog)
+  dialog.showModal()
+})
+</script></body></html>

@@ -55,3 +55,9 @@ The [project instructions](AGENTS.md) assign ownership to four Codex roles in `.
 
 Run `node tests/smoke.cjs` alongside the Python tests. With Playwright and Chromium installed, run `node tests/browser.cjs` while the local server is running.
 Append `#preview` to the desktop URL to enable the Web and Mobile size controls during design review.
+
+## Move a wardrobe between devices
+
+Open **Backup** and save the JSON file or select and copy its contents. Keep it private. Photos, links and event names are unencrypted. On the destination, open **Backup**, load the file or paste the text, then choose **Restore backup**. Save a copy of the destination first. Restore replaces its wardrobe, favourites, looks, events and packing lists. The export includes today's packing checklist only. File handling depends on the host app. Use copy and paste if downloads are unavailable.
+
+Run the full local suite with `python3 -m unittest -v` and `node --test tests/smoke.cjs tests/backup.cjs tests/mirror.cjs`. The device checks use `bash android/check-device.sh` with a running emulator and `bash ios/smoke.sh` on macOS.

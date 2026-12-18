@@ -1,6 +1,8 @@
 package app.moda.wardrobe;
 
-import android.app.Activity;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
+import android.widget.FrameLayout;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -9,7 +11,7 @@ import android.webkit.*;
 import android.widget.Toast;
 import java.io.IOException;
 
-public final class MainActivity extends Activity {
+public final class MainActivity extends ComponentActivity {
     private static final int PICK_IMAGE = 41;
     private static final String PAGE = "https://appassets.androidplatform.net/preview.html";
     private ValueCallback<Uri[]> picker;
@@ -18,9 +20,22 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        setContentView(web);
+        web.setId(R.id.wardrobe);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web);
+        setContentView(root);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                web.evaluateJavascript("(() => { const b=document.querySelector('[data-act=back],[data-act=cancel]');"
+                    + "if(!b)return false;b.click();return true;})()", handled -> {
+                    if (isDestroyed() || isFinishing() || "true".equals(handled)) return;
+                    if (web.canGoBack()) web.goBack();
+                    else moveTaskToBack(true);
+                });
+            }
+        });
         if (android.os.Build.VERSION.SDK_INT >= 35) {
-            web.setOnApplyWindowInsetsListener((view, insets) -> {
+            root.setOnApplyWindowInsetsListener((view, insets) -> {
                 android.graphics.Insets bars = insets.getInsets(
                     android.view.WindowInsets.Type.systemBars() |
                     android.view.WindowInsets.Type.displayCutout() |
@@ -32,6 +47,8 @@ public final class MainActivity extends Activity {
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setBlockNetworkLoads(true);
+        settings.setSaveFormData(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setSupportMultipleWindows(false);
@@ -64,7 +81,10 @@ public final class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                                                        FileChooserParams params) {
-                if (picker != null || !PAGE.equals(view.getUrl())) return false;
+                if (picker != null || !PAGE.equals(view.getUrl())) {
+                    callback.onReceiveValue(null);
+                    return true;
+                }
                 picker = callback;
                 Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
@@ -89,12 +109,20 @@ public final class MainActivity extends Activity {
         super.onActivityResult(request, result, data);
         if (request != PICK_IMAGE) return;
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
-        if (uri != null && !"content".equals(uri.getScheme())) uri = null;
+        if (uri != null) {
+            try {
+                String type = "content".equals(uri.getScheme()) ? getContentResolver().getType(uri) : null;
+                if (type == null || !type.startsWith("image/")) uri = null;
+            } catch (SecurityException | IllegalArgumentException invalid) {
+                uri = null;
+            }
+        }
         finishPicker(uri);
     }
 
     @Override protected void onDestroy() {
         finishPicker(null);
+        ((FrameLayout) web.getParent()).removeView(web);
         web.destroy();
         super.onDestroy();
     }

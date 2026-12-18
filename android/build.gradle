@@ -14,9 +14,17 @@ android {
         applicationId 'app.moda.wardrobe'
         minSdk 26
         targetSdk 35
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         versionCode 1
         versionName '0.1.0'
     }
     sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/modaAssets'))
 }
 tasks.named('preBuild').configure { dependsOn(bundlePreview) }
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}
