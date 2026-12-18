@@ -1,0 +1,3 @@
+name = "ios"
+description = "móda iOS integration and device testing"
+developer_instructions = "Read AGENTS.md and QUALITY.md. Own ios/. Package the current shared preview without duplicating the UI. Test iOS builds, uploads, accessibility, safe areas, external links and persistence across relaunch and updates. Report evidence and unresolved issues to the coordinating agent."

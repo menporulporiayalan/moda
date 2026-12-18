@@ -36,3 +36,22 @@ python3 -m unittest -v
 ## Prototype status
 
 Login and weather are simulated. Use sample credentials only. Saved data stays in browser storage and is separate for the standalone file and local server. There is no account isolation or cloud sync. The local server is intended for personal testing. The fashion imagery is AI-generated.
+
+## One app across three platforms
+
+The web, [iOS](ios/README.md) and [Android](android/README.md) builds share the same screen code, icons, styling, data model and outfit logic. Both mobile projects bundle the generated preview. Rebuild it before compiling either project. Each installation keeps its own data.
+
+| Platform | How to try it |
+| --- | --- |
+| Web | Run `python3 server.py`, open the local app and install from a supported browser. Restart the server after rebuilding. Close existing tabs to activate an updated offline version. |
+| iOS | Open `ios/Moda.xcodeproj` in Xcode and run the Moda target. |
+| Android | Use JDK 17 and Gradle 8.11.1 to run `gradle -p android assembleDebug`. |
+
+The installed mobile previews accept links with manually reviewed details. Automatic store metadata requires the local Python service in the web preview.
+
+## Team and release checks
+
+The [project instructions](AGENTS.md) assign ownership to four Codex roles in `.codex/agents/`. The product owner records the [release decision](QUALITY.md). The platform workflow checks the generated preview, runs tests, captures desktop and phone browser views and attempts both mobile builds. Native device verification is separate.
+
+Run `node tests/smoke.cjs` alongside the Python tests. With Playwright and Chromium installed, run `node tests/browser.cjs` while the local server is running.
+Append `#preview` to the desktop URL to enable the Web and Mobile size controls during design review.

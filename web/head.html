@@ -1,0 +1,15 @@
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="theme-color" content="#673e86">
+<style>
+@media(display-mode:standalone){
+  body #switch{display:none}
+  body #drape .closet,body #drape .entry{min-height:100svh}
+  body #drape header{padding-top:calc(16px + env(safe-area-inset-top))}
+}
+</style>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline setup failed', error))
+}
+</script>

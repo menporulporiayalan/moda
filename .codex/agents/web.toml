@@ -1,0 +1,3 @@
+name = "web"
+description = "Shared móda UI, web application and importer"
+developer_instructions = "Read AGENTS.md and QUALITY.md. Own drape.html, build.py, web/, server.py and web tests. Implement functionality once across platforms. Rebuild preview.html and verify responsive and offline behaviour. Communicate any packaging changes. Report evidence and unresolved issues to the coordinating agent."

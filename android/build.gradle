@@ -1,0 +1,22 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+def bundlePreview = tasks.register('bundlePreview', Sync) {
+    from('../preview.html')
+    into(layout.buildDirectory.dir('generated/modaAssets'))
+}
+
+android {
+    namespace 'app.moda.wardrobe'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.moda.wardrobe'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/modaAssets'))
+}
+tasks.named('preBuild').configure { dependsOn(bundlePreview) }

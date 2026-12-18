@@ -1,5 +1,6 @@
 """Run python3 server.py and open http://127.0.0.1:8765/"""
 import base64
+import hashlib
 import http.client
 import json
 from html.parser import HTMLParser
@@ -116,6 +117,31 @@ def product(url):
     return data
 
 
+ROOT = Path(__file__).resolve().parent
+WEB = ROOT / 'web'
+STATIC = {
+    '/manifest.webmanifest': 'application/manifest+json',
+    '/icon-180.png': 'image/png',
+    '/icon-192.png': 'image/png',
+    '/icon-512.png': 'image/png',
+}
+
+
+def build_shell():
+    """Load immutable assets once per server launch. Never cache user data."""
+    files = {key: ((WEB / key[1:]).read_bytes(), mime) for key, mime in STATIC.items()}
+    page = (ROOT / 'preview.html').read_bytes()
+    head = (WEB / 'head.html').read_bytes()
+    files['/'] = (page.replace(b'</head>', head + b'</head>', 1), 'text/html; charset=utf-8')
+    worker = (WEB / 'sw.js').read_bytes()
+    digest = hashlib.sha256(worker)
+    for payload, _ in files.values():
+        digest.update(payload)
+    files['/sw.js'] = (worker.replace(b'__VERSION__', digest.hexdigest().encode()), 'text/javascript')
+    files['/preview.html'] = files['/']
+    return files
+
+
 class Handler(BaseHTTPRequestHandler):
     def reply(self,body,kind):
         self.send_response(200)
@@ -126,9 +152,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.headers.get('Host')!=HOST or self.path not in ('/','/preview.html'):
+        path = self.path.partition('?')[0]
+        if self.headers.get('Host')!=HOST or path not in self.server.shell:
             return self.send_error(404)
-        self.reply(Path(__file__).with_name('preview.html').read_bytes(),'text/html; charset=utf-8')
+        self.reply(*self.server.shell[path])
 
     def do_POST(self):
         if (self.headers.get('Host')!=HOST or self.headers.get('Origin')!='http://'+HOST
@@ -146,4 +173,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__=='__main__':
     print('Open http://'+HOST+'/')
-    ThreadingHTTPServer(('127.0.0.1',8765),Handler).serve_forever()
+    with ThreadingHTTPServer(('127.0.0.1',8765),Handler) as app:
+        app.shell = build_shell()
+        app.serve_forever()
