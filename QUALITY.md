@@ -8,7 +8,7 @@ Run from the repository root with Node.js 20+ and Python 3.10+.
 
 ```sh
 python3 -m unittest -v
-node tests/smoke.cjs
+node --test tests/smoke.cjs tests/backup.cjs tests/mirror.cjs
 ```
 
 The importer tests use fixtures. The smoke tests exercise inline app code in a minimal DOM simulation, covering both the portable preview and editable source. They verify saved looks after reopening, assignment to an individual event, wear reports and the unscheduled-day flow. Width inputs do not test layout.
@@ -43,4 +43,20 @@ The editing regression checks cover renaming and escaping text, removing an even
 
 Local backup validation, quota rollback and the JavaScript portion of the iOS mirror have regression tests in tests/backup.cjs and tests/mirror.cjs. The iOS mirror now writes a complete snapshot after synchronous changes and only seeds an empty store. Device validation remains open.
 
-Resume with the Platform checks workflow on the committed revision. Check browser screenshots and offline restore, Android debug APK and emulator logs, and iOS simulator save and relaunch logs. Assign failures to the corresponding platform agent, rerun checks and record the product owner's decision here. No device run, account service, cloud sync or live retailer result has been verified yet.
+Resume with the Platform checks workflow on the committed revision. Check browser screenshots and offline restore, Android debug APK and emulator logs, and iOS simulator save and relaunch logs. Assign failures to the corresponding platform agent, rerun checks and record the product owner's decision here. The prior review did not cover accounts, cloud sync, devices or live retail pages.
+
+### Account release gate
+
+**Decision: hold public production release.** Passing service tests permits local integration only. Run `python3 -m unittest -v tests.test_accounts` with a disposable database per case. The checks cover independent wardrobes, stale writes, restart persistence, unsupported keys, password validation and storage, duplicate registration, logout and seven-day expiration.
+
+Before a public deployment:
+
+1. Test two accounts on the same browser, including logout, offline reload, browser history and switching users. Previous wardrobe data, images and credentials must not be visible to the next user. Ensure delayed sync from one account never writes into the other.
+2. Verify secure transport, cookie controls, request origin checks, throttling, session revocation and redaction of sensitive data in logs on the deployed service. Exercise failed writes and stale-version conflicts from two clients.
+3. Confirm the UI clearly distinguishes device-only storage from account sync, especially in native builds. Verify recovery and deletion flows before accepting real personal details.
+
+### Hosted service checkpoint
+
+14 Python tests passed locally, including simulated HTTPS request metadata, signup with expiring codes, cookie flags, origin rejection, account isolation, stale writes, recovery and deletion. Seven wardrobe smoke tests, three transfer tests and one mirror test passed. These checks run without sockets. The hosted UI also started with a simulated empty wardrobe in a Node harness.
+
+The hosted service, offline demo and mobile builds remain distinct. Run the image and browser jobs and verify the two connected builds against the deployed host. Confirm the hosted sign-in screen appears instead of sample items. Test concurrent sessions, 32 MiB limits, lost connectivity, logout and data deletion before inviting real users. No signed release or deployment is confirmed.

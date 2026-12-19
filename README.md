@@ -6,6 +6,12 @@ A personal digital wardrobe for phones and desktops. Catalogue clothes from a ph
 
 ![Wardrobe design preview with four dresses](wardrobe.png)
 
+## Private hosted edition
+
+Use the [HTTPS deployment guide](deploy/README.md) for invitation-only accounts. Each account begins with an empty wardrobe. A single server stores wardrobe data, including photos, in SQLite. The web client saves edits in the background. Reload to fetch changes from another device. When two edits conflict, the older revision is rejected. Export pending edits before reloading.
+
+The hosted edition requires a connection. Configure the same HTTPS hostname in the iOS and Android builds to use the same account. Unconfigured mobile builds and the portable file run the independent offline demo. The hosted edition has not yet passed deployment and device acceptance. See the [release checklist](QUALITY.md).
+
 ## Try the demo
 
 Download [preview.html](preview.html) and open it in a modern browser. The demo includes 18 sample pieces. Choose **Outfits → Refresh** to see a new combination, then swap individual pieces, save the look or assign it to an event.
@@ -33,7 +39,7 @@ python3 build.py
 python3 -m unittest -v
 ```
 
-## Prototype status
+## Offline demo status
 
 Login and weather are simulated. Use sample credentials only. Saved data stays in browser storage and is separate for the standalone file and local server. There is no account isolation or cloud sync. The local server is intended for personal testing. The fashion imagery is AI-generated.
 

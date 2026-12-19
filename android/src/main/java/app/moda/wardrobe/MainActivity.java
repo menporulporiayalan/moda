@@ -13,7 +13,8 @@ import java.io.IOException;
 
 public final class MainActivity extends ComponentActivity {
     private static final int PICK_IMAGE = 41;
-    private static final String PAGE = "https://appassets.androidplatform.net/preview.html";
+    private static final boolean HOSTED = !BuildConfig.MODA_HOST.isEmpty();
+    private static final String PAGE = HOSTED ? "https://" + BuildConfig.MODA_HOST + "/" : "https://appassets.androidplatform.net/preview.html";
     private ValueCallback<Uri[]> picker;
     private WebView web;
 
@@ -47,14 +48,14 @@ public final class MainActivity extends ComponentActivity {
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setBlockNetworkLoads(true);
+        settings.setBlockNetworkLoads(!HOSTED);
         settings.setSaveFormData(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setSupportMultipleWindows(false);
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-                if (PAGE.equals(req.getUrl().toString())) {
+                if (!HOSTED && PAGE.equals(req.getUrl().toString())) {
                     try {
                         return new WebResourceResponse("text/html", "UTF-8", getAssets().open("preview.html"));
                     } catch (IOException error) {
@@ -62,6 +63,15 @@ public final class MainActivity extends ComponentActivity {
                     }
                 }
                 return null;
+            }
+
+            @Override public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError error) {
+                if (!req.isForMainFrame() || isFinishing() || isDestroyed()) return;
+                new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setTitle("Wardrobe unavailable")
+                    .setMessage("Check your connection and try again.")
+                    .setPositiveButton("Retry", (dialog, which) -> web.loadUrl(PAGE))
+                    .setNegativeButton("Close", (dialog, which) -> finish()).show();
             }
 
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {

@@ -11,3 +11,8 @@ build/
 local.properties
 xcuserdata/
 DerivedData/
+.env
+*.sqlite*
+*.db
+*.db-*
+*.pem

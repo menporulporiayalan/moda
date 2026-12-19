@@ -867,8 +867,9 @@ function nextLook(previous=look){
  const total=extras.reduce((n,g)=>n*g.length,bases)
  // A coprime step visits every combination before repeating, without building a list.
  if(!bases)return activeIds().slice(0,1)
- if(wardrobeSize!==items.length){
-  wardrobeSize=items.length
+ if(!Number.isSafeInteger(total))return activeIds().slice(0,1)
+ if(wardrobeSize!==total){
+  wardrobeSize=total
   const gcd=(a,b)=>b?gcd(b,a%b):a
   stride=Math.floor(total*.618)
   while(gcd(stride,total)!==1)stride++

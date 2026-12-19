@@ -7,10 +7,17 @@ def bundlePreview = tasks.register('bundlePreview', Sync) {
     into(layout.buildDirectory.dir('generated/modaAssets'))
 }
 
+def modaHost = providers.gradleProperty('modaHost').orElse('').get()
+if (modaHost && !(modaHost ==~ /[a-z0-9-]+(\.[a-z0-9-]+)+/)) {
+    throw new GradleException('modaHost must be a DNS hostname without a scheme or path')
+}
+
 android {
+    buildFeatures { buildConfig = true }
     namespace 'app.moda.wardrobe'
     compileSdk 35
     defaultConfig {
+        buildConfigField 'String', 'MODA_HOST', '"' + modaHost + '"'
         applicationId 'app.moda.wardrobe'
         minSdk 26
         targetSdk 35

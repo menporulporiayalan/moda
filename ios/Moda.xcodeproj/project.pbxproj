@@ -24,6 +24,7 @@
     CODE_SIGN_STYLE = Automatic;
     CURRENT_PROJECT_VERSION = 1;
     GENERATE_INFOPLIST_FILE = YES;
+    INFOPLIST_FILE = Host.plist;
     INFOPLIST_KEY_CFBundleDisplayName = "móda";
     INFOPLIST_KEY_NSCameraUsageDescription = "Take photos of clothing to add to your wardrobe.";
     INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Select clothing photos to add to your wardrobe.";
@@ -41,6 +42,7 @@
     CODE_SIGN_STYLE = Automatic;
     CURRENT_PROJECT_VERSION = 1;
     GENERATE_INFOPLIST_FILE = YES;
+    INFOPLIST_FILE = Host.plist;
     INFOPLIST_KEY_CFBundleDisplayName = "móda";
     INFOPLIST_KEY_NSCameraUsageDescription = "Take photos of clothing to add to your wardrobe.";
     INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Select clothing photos to add to your wardrobe.";

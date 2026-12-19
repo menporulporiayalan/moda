@@ -15,6 +15,10 @@ jobs:
       - run: python3 -m unittest -v
       - run: node --test tests/smoke.cjs tests/backup.cjs tests/mirror.cjs
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Test private account isolation over HTTPS
+        run: |
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -keyout "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/cert.pem"
+          node tests/hosted.cjs "$RUNNER_TEMP/cert.pem" "$RUNNER_TEMP/key.pem"
       - run: |
           python3 server.py &
           node tests/browser.cjs
@@ -53,3 +57,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash ios/smoke.sh
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t moda:ci .
+      - name: Load the private app without publishing ports
+        run: |
+          docker run --rm -e MODA_ORIGIN=https://wardrobe.test -e MODA_EMAILS=ci@example.test moda:ci python -c 'from production import create_app; assert callable(create_app())'

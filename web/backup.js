@@ -24,7 +24,7 @@ function restoreWardrobe(data,storage) {
   requireValue(Array.isArray(events)&&events.every(e=>text(e?.name)&&date(e.date)&&text(e.time)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time)&&ids(e.pieces)&&typeof e.worn==='boolean'))
   requireValue(Array.isArray(saved)&&saved.every(s=>text(s?.name)&&ids(s.ids)))
   const next={'drape-photos-v1':photos,'moda-catalog-v1':catalog,'moda-events-v3':events,'moda-looks-v2':saved,'moda-favourites-v1':favourites,['moda-packed-v3-'+data.day]:packed}
-  for(const key of Object.keys(storage)){
+  for(const key of (storage.flush?Array.from({length:storage.length},(_,i)=>storage.key(i)):Object.keys(storage))){
     if(/^moda-packed-v3-\d{4}-\d\d-\d\d$/.test(key)&&!(key in next))next[key]=[]
   }
   const old=[]
@@ -74,11 +74,12 @@ else document.addEventListener('click',e=>{
     field.value=await file.text()
     status.textContent='File loaded. Select Restore backup to continue.'
   }
-  dialog.querySelector('#restoreData').onclick=()=>{
+  dialog.querySelector('#restoreData').onclick=async()=>{
     try{
       const incoming=JSON.parse(field.value)
       if(!confirm('Replace this device’s wardrobe, saved looks, favourites, events and packing lists? Save the current backup first.'))return
       restoreWardrobe(incoming,localStorage)
+      await localStorage.flush?.()
       location.reload()
     }catch(err){status.textContent=err instanceof SyntaxError?'Choose a valid JSON backup.':err.message}
   }

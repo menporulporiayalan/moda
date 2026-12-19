@@ -5,7 +5,14 @@ import WebKit
 struct ModaApp: App {
     var body: some Scene {
         WindowGroup {
-            if let url = Bundle.main.url(forResource: "preview", withExtension: "html") {
+            if let host = Bundle.main.object(forInfoDictionaryKey: "ModaHost") as? String, !host.isEmpty {
+                if host.range(of: #"^[a-z0-9-]+(\.[a-z0-9-]+)+$"#, options: .regularExpression) != nil,
+                   let url = URL(string: "https://\(host)/") {
+                    Wardrobe(url: url)
+                } else {
+                    Text("Invalid wardrobe server configuration.")
+                }
+            } else if let url = Bundle.main.url(forResource: "preview", withExtension: "html") {
                 Wardrobe(url: url)
             } else {
                 Text("Wardrobe unavailable. The app bundle is missing preview.html.")
@@ -37,12 +44,27 @@ final class Browser: UIViewController, WKNavigationDelegate, WKUIDelegate {
             config.websiteDataStore = .nonPersistent()
         }
 #endif
-        WardrobeStore().configure(config.userContentController)
+        if document.isFileURL { WardrobeStore().configure(config.userContentController) }
         let web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.uiDelegate = self
         view = web
-        web.loadFileURL(document, allowingReadAccessTo: document)
+        openWardrobe(web)
+    }
+
+    private func openWardrobe(_ web: WKWebView) {
+        if document.isFileURL {
+            web.loadFileURL(document, allowingReadAccessTo: document)
+        } else {
+            web.load(URLRequest(url: document))
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        guard (error as NSError).code != NSURLErrorCancelled, presentedViewController == nil else { return }
+        let alert = UIAlertController(title: "Wardrobe unavailable", message: "Check your connection and try again.", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Retry", style: .default) { [weak self] _ in self?.openWardrobe(webView) })
+        present(alert, animated: true)
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
@@ -51,7 +73,7 @@ final class Browser: UIViewController, WKNavigationDelegate, WKUIDelegate {
             decisionHandler(.cancel)
             return
         }
-        if url.isFileURL && url.standardizedFileURL == document.standardizedFileURL {
+        if url == document || (document.isFileURL && url.isFileURL && url.standardizedFileURL == document.standardizedFileURL) {
             decisionHandler(.allow)
             return
         }
@@ -70,7 +92,7 @@ final class Browser: UIViewController, WKNavigationDelegate, WKUIDelegate {
         }
         let alert = UIAlertController(title: message, message: nil, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
-        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { _ in completionHandler(true) })
+        alert.addAction(UIAlertAction(title: "Continue", style: .default) { _ in completionHandler(true) })
         present(alert, animated: true)
     }
 
@@ -106,7 +128,7 @@ final class Browser: UIViewController, WKNavigationDelegate, WKUIDelegate {
 #endif
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        webView.loadFileURL(document, allowingReadAccessTo: document)
+        openWardrobe(webView)
     }
 }
 // Mirror the app's WebKit keys into Application Support so bundle relocation

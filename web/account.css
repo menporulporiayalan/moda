@@ -1,0 +1,21 @@
+#switch, #drape .weather {display:none !important}
+#drape .closet, #drape .entry {min-height:100svh}
+#drape .access [role=alert] {color:#952844}
+#drape .access .passField input {padding-right:64px}
+#drape .access .passField button {width:52px}
+#modaSync:not([hidden]) {
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  position:sticky; top:0; z-index:20; padding:10px 16px;
+  background:#efe6fa; color:#422c57; font:14px/1.4 system-ui;
+}
+#modaSync button {
+  border:0; border-radius:12px; background:#573476; color:white;
+  padding:10px 16px; min-height:44px; font:inherit;
+}
+#accountButton{float:right;position:relative;z-index:21;margin:-33px 12px 0 0;border:none;border-radius:12px;background:#53316c;color:white;padding:6px 12px}
+#modaSync:not([hidden]){position:static;padding-right:104px;min-height:44px}
+#accountPanel{width:min(94%,400px);padding:24px;border:none;border-radius:20px;color:#352146;overflow-wrap:anywhere}
+#accountPanel::backdrop{background:#23162d88}
+#accountPanel input,#accountPanel button{padding:12px;border:1px solid #dad0e3;border-radius:10px}
+#accountPanel input{display:block;width:100%;margin:12px 0}
+#accountPanel summary,#eraseAccount button{color:#8b1d41;cursor:pointer}

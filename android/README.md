@@ -8,7 +8,7 @@ gradle -p android assembleDebug
 adb install -r android/build/outputs/apk/debug/*-debug.apk
 ```
 
-The APK filename may follow the Gradle root name. Check the debug directory for the generated APK. The build packages the same preview as iOS and web. The app requests no storage or network permission. Product links open in the system browser and product entry uses manual review. The local Python importer is separate. Browser storage belongs to this installation and clearing app data removes saved pieces.
+The APK filename may follow the Gradle root name. Check the debug directory for the generated APK. The build packages the same preview as iOS and web. The system picker grants access to selected images. Network loading is disabled in the offline build. See the deployment guide for hosted builds. Product links open in the system browser and product entry uses manual review. The local Python importer is separate. Browser storage belongs to this installation and clearing app data removes saved pieces.
 
 Test on a phone with Android 8 or later and a current WebView. Try selecting and cancelling a photo, saving a crop, rotating, relaunching offline, opening a saved retailer link and styling the imported piece. Verify the top and bottom controls clear system bars on Android 15.
 
