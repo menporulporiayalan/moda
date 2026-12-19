@@ -1,5 +1,7 @@
 # móda web · staging
 
+For the Supabase web beta follow [the setup guide](../../supabase/README.md). The instructions below apply to FastAPI mode.
+
 From the repository root, install the npm workspace dependencies and run:
 
     npm run typecheck -w @moda/web

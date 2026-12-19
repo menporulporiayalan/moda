@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test tests/migration.mjs
+      - run: node --test tests/migration.mjs tests/supabase.mjs
       - run: npm install --no-audit --no-fund
       - uses: actions/upload-artifact@v4
         with:

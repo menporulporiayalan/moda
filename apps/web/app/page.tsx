@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createClient } from '@moda/api-client'
+import { enabled } from '../utils/supabase/config'
+import { createWardrobe } from '../utils/supabase/wardrobe'
 import { prepareDress } from './photo'
 
 type Client = ReturnType<typeof createClient>
@@ -52,7 +54,7 @@ function Gate({ client, open }: { client: Client, open: (data: Wardrobe) => void
         <h1>{signup ? 'Create your account' : 'Welcome back'}</h1>
         <p>{signup ? 'Use the address on your invitation.' : 'Log in to your personal wardrobe.'}</p>
         {signup && <>
-          <label>Invitation code<input required name="inviteCode" autoComplete="one-time-code"/></label>
+          {!enabled && <label>Invitation code<input required name="inviteCode" autoComplete="one-time-code"/></label>}
           <label>First name<input required name="firstName" maxLength={50} autoComplete="given-name"/></label>
         </>}
         <label>Email address<input required type="email" name="email" autoComplete="username"/></label>
@@ -70,7 +72,7 @@ function Gate({ client, open }: { client: Client, open: (data: Wardrobe) => void
         {error && <p role="alert">{error}</p>}
         <button className="primary">{pending ? 'Please wait…' : signup ? 'Create account' : 'Log in'}</button>
         <button type="button" onClick={() => { setSignup(!signup); setError('') }}>
-          {signup ? 'Back to login' : 'Sign up with an invitation'}
+          {signup ? 'Back to login' : 'Sign up'}
         </button>
       </fieldset>
     </form>
@@ -212,20 +214,20 @@ function Room({ client, data, update, close }: {
 }
 
 export default function Page() {
-  const [client] = useState(() => createClient(''))
+  const [client] = useState<Client>(() => enabled ? createWardrobe() : createClient(''))
   const [wardrobe, setWardrobe] = useState<Wardrobe | null>()
   const checked = useRef(false)
-  const [offline, setOffline] = useState(false)
+  const [offline, setOffline] = useState('')
   useEffect(() => {
     if (checked.current) return
     checked.current = true
     client.load().then(setWardrobe).catch(err => {
       if (err?.status === 401) setWardrobe(null)
-      else setOffline(true)
+      else setOffline(err?.status === 403 || err?.status === 503 ? errorText(err) : 'Could not check your session.')
     })
   }, [client])
   if (offline) return <main className="loading">
-    <p role="alert">Could not check your session.</p>
+    <p role="alert">{offline}</p>
     <button className="primary" onClick={() => location.reload()}>Retry</button>
   </main>
   if (wardrobe === undefined) return <main className="loading" role="status">Opening móda…</main>
