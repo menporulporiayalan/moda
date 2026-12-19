@@ -1,0 +1,10 @@
+{
+  "name": "moda",
+  "private": true,
+  "workspaces": ["apps/*","packages/*"],
+  "engines": {"node": ">=22.18"},
+  "scripts": {
+    "test": "node --test tests/migration.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

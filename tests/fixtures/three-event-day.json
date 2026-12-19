@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "day": "2030-06-18",
+  "catalog": {},
+  "photos": [],
+  "favourites": [0, 6],
+  "events": [
+    {"name":"Office","date":"2030-06-18","time":"09:00","worn":true,"pieces":[0,4,6]},
+    {"name":"Café","date":"2030-06-18","time":"17:30","worn":false,"pieces":[3,1,6]},
+    {"name":"Dinner","date":"2030-06-18","time":"20:30","worn":false,"pieces":[]}
+  ],
+  "saved": [{"name":"Office look","ids":[0,4,6]}],
+  "packed": [3]
+}

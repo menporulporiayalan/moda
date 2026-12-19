@@ -1,0 +1,36 @@
+name: Migration staging checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r services/api/requirements.txt
+      - run: python -m services.api.check_contract
+  apps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/migration.mjs
+      - run: npm install --no-audit --no-fund
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-workspace-lock
+          path: package-lock.json
+      - run: npm run typecheck
+      - run: npm run build -w @moda/web
+      - run: npx expo install --check
+        working-directory: apps/mobile
+      - run: npx expo export --platform all
+        working-directory: apps/mobile
+        env:
+          EXPO_PUBLIC_API_URL: https://stage.example.test

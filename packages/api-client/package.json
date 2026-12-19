@@ -1,0 +1,11 @@
+{
+  "name": "@moda/api-client",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "dependencies": {
+    "@moda/domain": "*"
+  }
+}

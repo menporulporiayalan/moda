@@ -1,0 +1,62 @@
+* {box-sizing:border-box}
+body {margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 system-ui,sans-serif}
+h1,h2,.mark {font:normal clamp(34px,4vw,54px)/1.05 Georgia,serif; letter-spacing:-.05em; margin:0}
+.mark {font-size:48px; letter-spacing:-.085em}
+h2 {font-size:36px}
+.tag {display:block; color:var(--plum); font-size:11px; text-transform:uppercase; letter-spacing:.2em; margin-bottom:9px}
+p,small {color:var(--muted)}
+small {display:block; margin-top:4px}
+button,input,select {font:inherit; border:0; border-radius:12px; min-height:46px}
+button {cursor:pointer; color:var(--plum); font-weight:500; background:none; padding:10px 16px}
+button:hover {background:var(--lavender)}
+button:disabled {opacity:.58; cursor:wait}
+.primary {color:white; background:linear-gradient(115deg,#502b69,#795795); box-shadow:0 4px 12px #4924621a}
+.primary:hover {background:var(--plum)}
+:focus-visible {outline:3px solid #9666af;outline-offset:3px}
+label {display:block; font-size:14px; font-weight:500; margin:12px 0}
+input,select {display:block; width:100%; margin-top:5px; border:1px solid #d7cae2; background:white; color:var(--ink); padding:10px; min-width:0; font-size:16px}
+fieldset {min-inline-size:0; border:0; margin:0; padding:0}
+fieldset>button {width:100%; margin-top:10px}
+form [role=alert],.status[role=alert] {color:#8d2542}
+.loading {text-align:center; padding-top:40vh;color:var(--plum)}
+.entry {min-height:100svh;display:grid;grid-template-columns:1fr 1fr;background:radial-gradient(ellipse at top right,#eee2fc,transparent 57%)}
+.entry aside {background:linear-gradient(transparent 45%,#250e3999),url(/campaign.webp) center 33%/cover; color:white; display:flex; flex-direction:column; justify-content:space-between; padding:8%}
+.entry .tag {color:inherit}
+.entry h2 {font-size:clamp(46px,6.2vw,100px);line-height:.96}
+.entry .mark {font-size:clamp(52px,5vw,80px)}
+.entry form {width:min(410px,83%); margin:auto; padding:36px 0}
+.entry h1,.entry p {text-align:center}
+.entry p {margin:12px 0 24px}
+.pair {display:grid; grid-template-columns:1fr 2fr; gap:14px}
+.pair label {margin:0}
+.room {max-width:1350px; margin:auto;padding:0 5% 60px}
+header,.row,.chosen {display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+header {padding:20px 0; border-bottom:1px solid var(--line)}
+header .mark {margin-right:auto}
+.row {justify-content:space-between}
+.status {min-height:46px; padding:12px; text-align:center; position:sticky; top:0; z-index:1; color:var(--plum)}
+.status:not(:empty){background:var(--lavender)}
+.roomGrid {display:grid; grid-template-columns:minmax(0,1.9fr) minmax(310px,1fr); align-items:start; gap:4%}
+.planner,.upload {border-radius:22px; background:white; border:1px solid var(--line); padding:24px; overflow-wrap:anywhere}
+.upload {margin-top:22px;background:var(--lavender)}
+.pieces {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(160px,46%),1fr)); gap:20px 14px; margin-top:24px}
+.pieces button {display:block; padding:0; overflow-wrap:anywhere; text-align:left; color:var(--ink)}
+.pieces img {display:block; width:100%; aspect-ratio:4/5; object-fit:contain; border-radius:16px; margin-bottom:8px; background:var(--lavender)}
+.pieces [aria-pressed=true] img {outline:3px solid var(--plum); outline-offset:2px}
+.chosen img,.preview {width:72px;height:86px;object-fit:contain; border-radius:10px;background:var(--lavender)}
+.preview {width:100%;height:180px}
+ul {padding:0;list-style:none}
+li {display:grid;grid-template-columns:60px 1fr; padding:14px 0; border-bottom:1px solid var(--line)}
+time {color:var(--plum);font-variant-numeric:tabular-nums}
+@media(max-width:780px){
+  .entry,.roomGrid {display:block}
+  .entry aside {height:clamp(190px,65vw,310px);background-position:center 27%;padding:5%}
+  .entry aside div {display:none}
+  .entry form {position:relative; margin-top:-24px; width:100%; padding:26px 7%; background:var(--paper); border-radius:26px 26px 0 0}
+  .entry fieldset {max-width:400px;margin:auto}
+  .planner {margin-top:28px; padding:18px}
+  .mark {font-size:40px}
+  header button {padding-inline:6px}
+  .room .primary {padding:10px}
+  .pieces {grid-template-columns:1fr 1fr}
+}

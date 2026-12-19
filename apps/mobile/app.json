@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "móda",
+    "slug": "moda-mobile",
+    "version": "0.1.0",
+    "platforms": ["android", "ios"],
+    "ios": { "bundleIdentifier": "com.menporulporiayalan.moda.spike", "supportsTablet": true },
+    "android": { "package": "com.menporulporiayalan.moda.spike" },
+    "plugins": [["expo-image-picker", {
+      "photosPermission": "Select a dress photo for your private wardrobe.",
+      "cameraPermission": false,
+      "microphonePermission": false
+    }]]
+  }
+}

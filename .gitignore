@@ -16,3 +16,9 @@ DerivedData/
 *.db
 *.db-*
 *.pem
+.next/
+.expo/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+.venv-api/

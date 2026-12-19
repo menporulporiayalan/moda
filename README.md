@@ -6,6 +6,10 @@ A personal digital wardrobe for phones and desktops. Catalogue clothes from a ph
 
 ![Wardrobe design preview with four dresses](wardrobe.png)
 
+## Migration in progress
+
+The [migration plan](docs/migration-plan.md) and [first milestone](docs/staging.md) describe the parallel Next.js, Expo and FastAPI clients. They are for disposable staging accounts only. The existing apps below remain authoritative.
+
 ## Private hosted edition
 
 Use the [HTTPS deployment guide](deploy/README.md) for invitation-only accounts. Each account begins with an empty wardrobe. A single server stores wardrobe data, including photos, in SQLite. The web client saves edits in the background. Reload to fetch changes from another device. When two edits conflict, the older revision is rejected. Export pending edits before reloading.

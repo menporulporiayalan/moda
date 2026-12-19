@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="móda">
+<defs><linearGradient id="silk" x2="1" y2="1"><stop stop-color="#452451"/><stop offset="1" stop-color="#956cbb"/></linearGradient></defs>
+<rect width="256" height="256" rx="62" fill="url(#silk)"/>
+<path d="M45 97L85 88V105Q116 72 140 105Q189 67 201 118V177L216 182V187H163V182L177 177V123Q177 89 144 115V177L157 182V187H106V182L120 177V123Q120 89 85 115V177L99 182V187H45V182L61 177V102Z" fill="#fffaf6"/>
+<path d="M137 42Q140 65 162 68Q140 70 137 92Q134 70 112 68Q134 65 137 42Z" fill="#eed5ff"/>
+</svg>
